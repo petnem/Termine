@@ -44,7 +44,7 @@ ul.src li{margin:3px 0}
 <body>
 <main>
 <header>
-  <h1 data-i="title"></h1>
+  <div><h1 data-i="title"></h1><div class="mut small" id="upd"></div></div>
   <div class="row">
     <div class="seg" id="tabs">
       <button data-t="lhuty" class="on" data-i="tab1"></button><button data-t="param" data-i="tab2"></button><button data-t="svatky" data-i="tab3"></button><button data-t="calc" data-i="tab4"></button>
@@ -94,12 +94,20 @@ ul.src li{margin:3px 0}
 <!-- SVÁTKY / FEIERTAGE -->
 <section id="t_svatky" class="hide">
   <div class="card">
-    <div class="row sp"><h2 style="margin:0" data-i="holTitle"></h2>
-      <div class="row"><button class="btn" id="yPrev">‹</button><b id="yLbl"></b><button class="btn" id="yNext">›</button></div></div>
+    <div class="row sp">
+      <div class="seg" id="country"><button data-c="at">AT</button><button data-c="cz">CZ</button><button data-c="de">DE</button></div>
+      <div class="row"><button class="btn" id="yPrev">‹</button><b id="yLbl"></b><button class="btn" id="yNext">›</button></div>
+    </div>
+    <div class="row sp" style="margin-top:12px">
+      <h2 style="margin:0" id="holTitle"></h2>
+      <label class="mut small" id="blWrap"><span data-i="blLabel"></span> <select id="bl"></select></label>
+    </div>
     <table style="margin-top:10px"><tbody id="hol"></tbody></table>
-    <p class="note" data-i="holNote"></p>
-    <h3 data-i="notHolTitle"></h3>
-    <table class="small"><tbody id="notHol"></tbody></table>
+    <p class="note" id="holNote"></p>
+    <div id="atExtra">
+      <h3 data-i="notHolTitle"></h3>
+      <table class="small"><tbody id="notHol"></tbody></table>
+    </div>
   </div>
 </section>
 
@@ -123,7 +131,7 @@ ul.src li{margin:3px 0}
 </section>
 
 <div class="card small">
-  <b data-i="srcTitle"></b>
+  <b id="srcTitle"></b>
   <ul class="src" id="src"></ul>
   <p class="note" id="srcNote"></p>
 </div>
@@ -132,6 +140,7 @@ ul.src li{margin:3px 0}
 <script>
 'use strict';
 /* ===== DATA – jednou ročně aktualizovat / jährlich aktualisieren ===== */
+const DATA_UPDATED=new Date(2026,10,28); // datum posledního ověření údajů / letzte Prüfung der Daten
 const DATA={
   2026:{
     sv:{gfg:551.10,dga:826.65,hbglT:231,hbglM:6930,hbglSZ:13860,hbglFDN:8085,status:'off'},
@@ -190,7 +199,11 @@ cs:{
   rate:'Sazba',above:'výše',
   abs:['AVAB/AEAB – 1 dítě','AVAB/AEAB – 2 děti','AVAB/AEAB – každé další dítě','AVAB – limit příjmu partnera','Verkehrsabsetzbetrag','Zvýšený Verkehrsabsetzbetrag','Zuschlag zum VAB','Pensionistenabsetzbetrag'],
   mHead:['LSt-BMG do','Sazba','Odpočet'],
-  holTitle:'Zákonné svátky (celé Rakousko)',holNote:'Svátky se počítají algoritmem z'+NB+'data Velikonoc, fungují pro libovolný rok.',weekend:'víkend',
+  upd:d=>'Údaje naposledy ověřeny: '+d,blLabel:'Spolková země',all:'všechny',nationwide:'celostátně',partial:'jen část',
+  holT:{at:'Zákonné svátky – Rakousko',cz:'Státní svátky a'+NB+'ostatní svátky – Česko',de:'Zákonné svátky – Německo'},
+  holN:{at:'V'+NB+'Rakousku platí všechny svátky celostátně.',cz:'Podle zákona č.'+NB+'245/2000 Sb.',de:'Svátky v'+NB+'Německu určují spolkové země. „Jen část“ = svátek platí jen v'+NB+'části země (podle obce nebo převládajícího vyznání).'},
+  holCalc:'Data se počítají z'+NB+'data Velikonoc, fungují pro libovolný rok.',weekend:'víkend',
+  cz:['Den obnovy samostatného českého státu, Nový rok','Velký pátek','Velikonoční pondělí','Svátek práce','Den vítězství','Den slovanských věrozvěstů Cyrila a'+NB+'Metoděje','Den upálení mistra Jana Husa','Den české státnosti','Den vzniku samostatného československého státu','Den boje za svobodu a'+NB+'demokracii','Štědrý den','1. svátek vánoční','2. svátek vánoční'],
   notHolTitle:'Pozor – nejsou to zákonné svátky',
   notHol:[['Velký pátek (Karfreitag)','od roku 2019 není svátek; zaměstnanec si může jednostranně vybrat 1'+NB+'den dovolené ročně („persönlicher Feiertag“)'],
     ['24. a'+NB+'31.'+NB+'12.','běžné pracovní dny; volno nebo zkrácení často upravuje kolektivní smlouva (KV)'],
@@ -198,7 +211,7 @@ cs:{
   calcTitle:'Orientační daň ze mzdy (měsíc, běžný příjem)',lblYear:'Rok',cTarL:'Daň dle tarifu',cResL:'Po Verkehrsabsetzbetrag',cRateL:'Mezní sazba',
   vabM:v=>'Verkehrsabsetzbetrag měsíčně: '+v+'.',vabNo:y=>'Verkehrsabsetzbetrag pro '+y+' zatím v'+NB+'datech chybí.',
   calcNote:'LSt-BMG = hrubá mzda − SV zaměstnance − další položky snižující základ. Výpočet nezahrnuje Sonderzahlungen, AVAB/AEAB, Familienbonus Plus ani Pendlerpauschale. Slouží ke kontrole testovacích výplat, ne jako náhrada mzdového systému.',
-  srcTitle:'Zdroje (stav k'+NB+'28.'+NB+'11.'+NB+'2026)',
+  srcTitle:d=>'Zdroje (stav k'+NB+d+')',
   srcD:{src1:'SV hodnoty 2026 (vyhlášeno)',src2:'HBGL, GFG, DZ podle zemí, úroky z'+NB+'prodlení',src3:'SV hodnoty 2027 (předběžné)',src4:'daňový tarif a'+NB+'AVAB 2027',src5:'tarif a'+NB+'Absetzbeträge 2026',src6:'splatnost odvodů, L16',src7:'lhůty ÖGK',src8:'přiznání KommSt/DGA do 31.'+NB+'3.'},
   srcNote:'Hodnoty označené {b} ještě nebyly oficiálně vyhlášeny. Před použitím v'+NB+'produkci je ověř. Každý rok je potřeba aktualizovat objekt <code>DATA</code> ve zdrojovém kódu.'
 },
@@ -228,7 +241,11 @@ de:{
   rate:'Satz',above:'darüber',
   abs:['AVAB/AEAB – 1 Kind','AVAB/AEAB – 2 Kinder','AVAB/AEAB – jedes weitere Kind','AVAB – Einkommensgrenze (Ehe-)Partner:in','Verkehrsabsetzbetrag','Erhöhter Verkehrsabsetzbetrag','Zuschlag zum VAB','Pensionistenabsetzbetrag'],
   mHead:['LSt-BMG bis','Satz','Abzug'],
-  holTitle:'Gesetzliche Feiertage (ganz Österreich)',holNote:'Die Feiertage werden aus dem Osterdatum berechnet und funktionieren für jedes Jahr.',weekend:'Wochenende',
+  upd:d=>'Daten zuletzt geprüft: '+d,blLabel:'Bundesland',all:'alle',nationwide:'bundesweit',partial:'teilweise',
+  holT:{at:'Gesetzliche Feiertage – Österreich',cz:'Staatliche und sonstige Feiertage – Tschechien',de:'Gesetzliche Feiertage – Deutschland'},
+  holN:{at:'In Österreich gelten alle Feiertage bundesweit.',cz:'Gemäß Gesetz Nr.'+NB+'245/2000 Slg.',de:'Feiertage sind in Deutschland Ländersache. „Teilweise“ = gilt nur in Teilen des Landes (je nach Gemeinde bzw. überwiegender Konfession).'},
+  holCalc:'Bewegliche Feiertage werden aus dem Osterdatum berechnet und funktionieren für jedes Jahr.',weekend:'Wochenende',
+  cz:['Tag der Erneuerung des selbständigen tschechischen Staates, Neujahr','Karfreitag','Ostermontag','Tag der Arbeit','Tag der Befreiung','Tag der Slawenapostel Kyrill und Method','Jan-Hus-Tag','Tag der tschechischen Staatlichkeit','Tag der Entstehung des selbständigen tschechoslowakischen Staates','Tag des Kampfes für Freiheit und Demokratie','Heiliger Abend','1. Weihnachtsfeiertag','2. Weihnachtsfeiertag'],
   notHolTitle:'Achtung – keine gesetzlichen Feiertage',
   notHol:[['Karfreitag','seit 2019 kein Feiertag; Arbeitnehmer:innen können einmal pro Jahr einen Urlaubstag einseitig festlegen („persönlicher Feiertag“)'],
     ['24. und 31.'+NB+'12.','normale Arbeitstage; Freistellung oder Verkürzung regelt oft der Kollektivvertrag (KV)'],
@@ -236,7 +253,7 @@ de:{
   calcTitle:'Orientierende Lohnsteuer (Monat, laufender Bezug)',lblYear:'Jahr',cTarL:'Tarifsteuer',cResL:'Nach Verkehrsabsetzbetrag',cRateL:'Grenzsteuersatz',
   vabM:v=>'Verkehrsabsetzbetrag monatlich: '+v+'.',vabNo:y=>'Der Verkehrsabsetzbetrag für '+y+' ist noch nicht hinterlegt.',
   calcNote:'LSt-BMG = Bruttobezug − DN-Anteil SV − weitere abzugsfähige Beträge. Nicht berücksichtigt: Sonderzahlungen, AVAB/AEAB, Familienbonus Plus, Pendlerpauschale. Dient zur Kontrolle von Testabrechnungen, kein Ersatz für das Lohnverrechnungssystem.',
-  srcTitle:'Quellen (Stand 28.'+NB+'11.'+NB+'2026)',
+  srcTitle:d=>'Quellen (Stand '+d+')',
   srcD:{src1:'SV-Werte 2026 (kundgemacht)',src2:'HBGL, GFG, DZ nach Bundesland, Verzugszinsen',src3:'SV-Werte 2027 (vorläufig)',src4:'Steuertarif und AVAB 2027',src5:'Tarif und Absetzbeträge 2026',src6:'Fälligkeiten der Abgaben, L16',src7:'ÖGK-Meldefristen',src8:'KommSt-/DGA-Erklärung bis 31.'+NB+'3.'},
   srcNote:'Als {b} gekennzeichnete Werte sind noch nicht offiziell kundgemacht. Vor produktiver Verwendung prüfen. Das Objekt <code>DATA</code> im Quellcode ist jährlich zu aktualisieren.'
 }};
@@ -266,6 +283,23 @@ function holidays(y){
   return hcache[y]=[[D(1,1),'Neujahr'],[D(1,6),'Heilige Drei Könige'],[add(1),'Ostermontag'],[D(5,1),'Staatsfeiertag'],
     [add(39),'Christi Himmelfahrt'],[add(50),'Pfingstmontag'],[add(60),'Fronleichnam'],[D(8,15),'Mariä Himmelfahrt'],
     [D(10,26),'Nationalfeiertag'],[D(11,1),'Allerheiligen'],[D(12,8),'Mariä Empfängnis'],[D(12,25),'Christtag'],[D(12,26),'Stefanitag']];
+}
+const BL=['BW','BY','BE','BB','HB','HH','HE','MV','NI','NW','RP','SL','SN','ST','SH','TH'];
+const BLN={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
+// [datum, název, země (null = celostátně), částečně v zemích]
+function holidaysFor(c,y){
+  if(c==='at')return holidays(y).map(h=>[h[0],h[1],null,null]);
+  const E=easter(y),add=n=>{const d=new Date(E);d.setDate(d.getDate()+n);return d},D=(m,d)=>new Date(y,m-1,d);
+  if(c==='cz'){const n=T.cz;return [[D(1,1),n[0]],[add(-2),n[1]],[add(1),n[2]],[D(5,1),n[3]],[D(5,8),n[4]],[D(7,5),n[5]],[D(7,6),n[6]],
+    [D(9,28),n[7]],[D(10,28),n[8]],[D(11,17),n[9]],[D(12,24),n[10]],[D(12,25),n[11]],[D(12,26),n[12]]].map(h=>[h[0],h[1],null,null])}
+  const bb=new Date(y,10,22);while(bb.getDay()!==3)bb.setDate(bb.getDate()-1); // Buß- und Bettag: středa před 23. 11.
+  return [[D(1,1),'Neujahr',null],[D(1,6),'Heilige Drei Könige',['BW','BY','ST']],[D(3,8),'Internationaler Frauentag',['BE','MV']],
+    [add(-2),'Karfreitag',null],[E,'Ostersonntag',['BB']],[add(1),'Ostermontag',null],[D(5,1),'Tag der Arbeit',null],
+    [add(39),'Christi Himmelfahrt',null],[add(49),'Pfingstsonntag',['BB']],[add(50),'Pfingstmontag',null],
+    [add(60),'Fronleichnam',['BW','BY','HE','NW','RP','SL'],['SN','TH']],[D(8,15),'Mariä Himmelfahrt',['SL'],['BY']],
+    [D(9,20),'Weltkindertag',['TH']],[D(10,3),'Tag der Deutschen Einheit',null],
+    [D(10,31),'Reformationstag',['BB','HB','HH','MV','NI','SN','ST','SH','TH']],[D(11,1),'Allerheiligen',['BW','BY','NW','RP','SL']],
+    [bb,'Buß- und Bettag',['SN']],[D(12,25),'1. Weihnachtstag',null],[D(12,26),'2. Weihnachtstag',null]].map(h=>[h[0],h[1],h[2],h[3]||null]);
 }
 function isHol(d){return holidays(d.getFullYear()).some(h=>key(h[0])===key(d))}
 function shift(d,sv){
@@ -347,12 +381,28 @@ function renderMTab(){
 }
 
 /* ---------- svátky / Feiertage ---------- */
-let hy=new Date().getFullYear();
+let hy=new Date().getFullYear(),hc='at',bl='';
 function renderHol(){
   $('yLbl').textContent=hy;
+  document.querySelectorAll('#country button').forEach(b=>b.classList.toggle('on',b.dataset.c===hc));
+  $('holTitle').textContent=T.holT[hc];
+  $('blWrap').style.display=hc==='de'?'':'none';
+  $('bl').innerHTML='<option value="">'+T.all+'</option>'+BL.map(k=>'<option value="'+k+'"'+(k===bl?' selected':'')+'>'+BLN[k]+'</option>').join('');
+  $('atExtra').style.display=hc==='at'?'':'none';
+  $('holNote').textContent=T.holN[hc]+' '+T.holCalc;
   const t=new Date();t.setHours(0,0,0,0);
-  $('hol').innerHTML=holidays(hy).map(([d,n])=>{const we=d.getDay()===0||d.getDay()===6;
-    return '<tr'+(d<t?' class="mut"':'')+'><td class="due">'+fmtD(d)+'</td><td>'+n+(we?' <span class="mut small">('+T.weekend+')</span>':'')+'</td></tr>'}).join('');
+  let list=holidaysFor(hc,hy);
+  if(hc==='de'&&bl)list=list.filter(h=>!h[2]||h[2].includes(bl)||(h[3]&&h[3].includes(bl)));
+  $('hol').innerHTML=list.map(([d,n,full,part])=>{
+    const we=d.getDay()===0||d.getDay()===6;
+    let reg='';
+    if(hc==='de'){
+      if(!full)reg=T.nationwide;
+      else if(bl)reg=full.includes(bl)?BLN[bl]:BLN[bl]+' ('+T.partial+')';
+      else reg=full.join(', ')+(part?'; '+T.partial+': '+part.join(', '):'');
+    }
+    return '<tr'+(d<t?' class="mut"':'')+'><td class="due">'+fmtD(d)+'</td><td>'+n+(we?' <span class="mut small">('+T.weekend+')</span>':'')+'</td>'+
+      (hc==='de'?'<td class="small mut">'+reg+'</td>':'')+'</tr>'}).join('');
   $('notHol').innerHTML=T.notHol.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('');
 }
 
@@ -377,6 +427,8 @@ function setLang(l){
   L=l;T=I18N[l];try{localStorage.setItem('termine.lang',l)}catch(e){}
   document.documentElement.lang=l;document.title=T.title.replace(/ /g,' ');
   document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=T[el.dataset.i]);
+  $('upd').textContent=T.upd(fmtD(DATA_UPDATED).replace(/^\S+ /,''));
+  $('srcTitle').textContent=T.srcTitle(fmtD(DATA_UPDATED).replace(/^\S+ /,''));
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   renderUpcoming();renderMonthly();renderEvents();renderParams();renderMTab();renderHol();calc();renderSrc();
 }
@@ -390,6 +442,8 @@ document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dat
 const now=new Date(),pm=new Date(now.getFullYear(),now.getMonth()-1,1);
 $('calMonth').value=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
 $('calMonth').onchange=renderMonthly;
+document.querySelectorAll('#country button').forEach(b=>b.onclick=()=>{hc=b.dataset.c;renderHol()});
+$('bl').onchange=e=>{bl=e.target.value;renderHol()};
 $('yPrev').onclick=()=>{hy--;renderHol()};$('yNext').onclick=()=>{hy++;renderHol()};
 $('cYear').innerHTML=YEARS.map(y=>'<option'+(y===now.getFullYear()?' selected':'')+'>'+y+'</option>').join('');
 ['cYear','cBmg','cVab'].forEach(id=>$(id).addEventListener('input',calc));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payroll AT – lhůty a parametry</title>
+<title>Payroll AT</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--line:#e4e7ec;--acc:#1d4ed8;--acc2:#dbeafe;--warn:#b45309;--warnbg:#fef3c7;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#e6e9ee;--mut:#98a2b3;--line:#2a313b;--acc:#60a5fa;--acc2:#1e3a5f;--warn:#fbbf24;--warnbg:#3a2a0a;--on:#0b1220}}
@@ -19,6 +19,7 @@ h3{font-size:14px;margin:18px 0 8px;color:var(--mut);text-transform:uppercase;le
 .seg button{font:inherit;border:0;border-right:1px solid var(--line);background:var(--card);color:var(--tx);padding:7px 14px;cursor:pointer}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--acc);color:var(--on)}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{justify-content:space-between}
 select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx)}
@@ -43,139 +44,218 @@ ul.src li{margin:3px 0}
 <body>
 <main>
 <header>
-  <h1>Payroll AT – lhůty a&nbsp;parametry</h1>
-  <div class="seg" id="tabs">
-    <button data-t="lhuty" class="on">Lhůty</button><button data-t="param">Parametry</button><button data-t="svatky">Svátky</button><button data-t="calc">Výpočet LSt</button>
+  <h1 data-i="title"></h1>
+  <div class="row">
+    <div class="seg" id="tabs">
+      <button data-t="lhuty" class="on" data-i="tab1"></button><button data-t="param" data-i="tab2"></button><button data-t="svatky" data-i="tab3"></button><button data-t="calc" data-i="tab4"></button>
+    </div>
+    <div class="seg" id="lang"><button data-l="cs">CZ</button><button data-l="de">DE</button></div>
   </div>
 </header>
 
-<!-- LHŮTY -->
+<!-- LHŮTY / FRISTEN -->
 <section id="t_lhuty">
   <div class="card">
-    <h2>Nejbližší termíny</h2>
-    <table><thead><tr><th>Termín</th><th>Co</th><th>Kam</th><th class="n">Zbývá</th></tr></thead><tbody id="upcoming"></tbody></table>
-    <p class="note">Posun na další pracovní den, pokud termín připadne na sobotu, neděli nebo zákonný svátek. U&nbsp;ÖGK se navíc posouvá i&nbsp;z&nbsp;Velkého pátku a&nbsp;24.&nbsp;12.</p>
+    <h2 data-i="upTitle"></h2>
+    <table><thead><tr><th data-i="thDate"></th><th data-i="thWhat"></th><th data-i="thWhere"></th><th class="n" data-i="thLeft"></th></tr></thead><tbody id="upcoming"></tbody></table>
+    <p class="note" data-i="upNote"></p>
   </div>
   <div class="card">
-    <div class="row sp"><h2 style="margin:0">Termíny podle zúčtovacího měsíce</h2>
-      <input type="month" id="calMonth"></div>
-    <table style="margin-top:10px"><thead><tr><th>Termín</th><th>Co</th><th>Kam</th></tr></thead><tbody id="monthly"></tbody></table>
+    <div class="row sp"><h2 style="margin:0" data-i="monTitle"></h2><input type="month" id="calMonth"></div>
+    <table style="margin-top:10px"><thead><tr><th data-i="thDate"></th><th data-i="thWhat"></th><th data-i="thWhere"></th></tr></thead><tbody id="monthly"></tbody></table>
   </div>
   <div class="card">
-    <h2>Lhůty vázané na událost</h2>
-    <table><tbody>
-      <tr><td class="due">Před nástupem</td><td>Anmeldung (reduzierte Anmeldung) přes ELDA; zbylé údaje doplní první mBGM</td><td>ÖGK</td></tr>
-      <tr><td class="due">Do 7 dní</td><td>Elektronická přihláška po Vor-Ort-Anmeldung (jen výjimečně)</td><td>ÖGK</td></tr>
-      <tr><td class="due">Do 7 dní</td><td>Abmeldung po skončení pojištění</td><td>ÖGK</td></tr>
-      <tr><td class="due">Do 7 dní</td><td>Änderungsmeldung (např. změna doby pojištění před odesláním mBGM)</td><td>ÖGK</td></tr>
-      <tr><td class="due">15. přespříštího měs.</td><td>mBGM při nástupu po 15. dni měsíce</td><td>ÖGK</td></tr>
-    </tbody></table>
+    <h2 data-i="evTitle"></h2>
+    <table><tbody id="events"></tbody></table>
   </div>
 </section>
 
-<!-- PARAMETRY -->
+<!-- PARAMETRY / PARAMETER -->
 <section id="t_param" class="hide">
   <div class="card">
-    <h2>Sociální pojištění (ASVG)</h2>
+    <h2 data-i="svTitle"></h2>
     <table id="svTab"></table>
-    <h3>Odvody zaměstnavatele</h3>
+    <h3 data-i="dgTitle"></h3>
     <table id="dgTab"></table>
   </div>
   <div class="card">
-    <h2>Daň ze mzdy – roční tarif</h2>
+    <h2 data-i="tarifTitle"></h2>
     <table id="tarifTab"></table>
-    <h3>Absetzbeträge (ročně)</h3>
+    <h3 data-i="absTitle"></h3>
     <table id="absTab"></table>
   </div>
   <div class="card">
-    <div class="row sp"><h2 style="margin:0">Měsíční tabulka LSt (běžné příjmy)</h2>
-      <div class="seg" id="ltYear"></div></div>
+    <div class="row sp"><h2 style="margin:0" data-i="mTitle"></h2><div class="seg" id="ltYear"></div></div>
     <table id="mTab" style="margin-top:10px"></table>
-    <p class="note">Odvozeno z&nbsp;ročního tarifu: hranice = roční hranice / 12 + 11&nbsp;€ (měsíční Werbungskostenpauschale), odpočet = kumulovaný rozdíl sazeb. Pro rok 2026 se shoduje s&nbsp;tabulkou publikovanou Forvis Mazars.</p>
+    <p class="note" data-i="mNote"></p>
   </div>
 </section>
 
-<!-- SVÁTKY -->
+<!-- SVÁTKY / FEIERTAGE -->
 <section id="t_svatky" class="hide">
   <div class="card">
-    <div class="row sp"><h2 style="margin:0">Zákonné svátky (celé Rakousko)</h2>
-      <div class="row"><button class="seg" id="yPrev" style="padding:6px 12px">‹</button><b id="yLbl"></b><button class="seg" id="yNext" style="padding:6px 12px">›</button></div></div>
+    <div class="row sp"><h2 style="margin:0" data-i="holTitle"></h2>
+      <div class="row"><button class="btn" id="yPrev">‹</button><b id="yLbl"></b><button class="btn" id="yNext">›</button></div></div>
     <table style="margin-top:10px"><tbody id="hol"></tbody></table>
-    <p class="note">Svátky se počítají algoritmem z&nbsp;data Velikonoc, fungují pro libovolný rok.</p>
-    <h3>Pozor – nejsou to zákonné svátky</h3>
-    <table class="small"><tbody>
-      <tr><td>Velký pátek (Karfreitag)</td><td>od roku 2019 není svátek; zaměstnanec si může jednostranně vybrat 1 den dovolené ročně („persönlicher Feiertag“)</td></tr>
-      <tr><td>24. a&nbsp;31. 12.</td><td>běžné pracovní dny; volno nebo zkrácení často upravuje kolektivní smlouva (KV)</td></tr>
-      <tr><td>Patroni zemí</td><td>Josef 19.&nbsp;3. (Ktn, Stmk, T, Vbg), Florian 4.&nbsp;5. (OÖ), Rupert 24.&nbsp;9. (Sbg), 10.&nbsp;10. (Ktn), Martin 11.&nbsp;11. (Bgld), Leopold 15.&nbsp;11. (W, NÖ) – volno ve školách, pro mzdy jen pokud to stanoví KV nebo smlouva</td></tr>
-    </tbody></table>
+    <p class="note" data-i="holNote"></p>
+    <h3 data-i="notHolTitle"></h3>
+    <table class="small"><tbody id="notHol"></tbody></table>
   </div>
 </section>
 
-<!-- VÝPOČET -->
+<!-- VÝPOČET / BERECHNUNG -->
 <section id="t_calc" class="hide">
   <div class="card">
-    <h2>Orientační daň ze mzdy (měsíc, běžný příjem)</h2>
+    <h2 data-i="calcTitle"></h2>
     <div class="row">
-      <label class="mut small">Rok <select id="cYear"></select></label>
+      <label class="mut small"><span data-i="lblYear"></span> <select id="cYear"></select></label>
       <label class="mut small">LSt-BMG (€) <input type="number" id="cBmg" value="3000" min="0" step="0.01" style="width:140px"></label>
       <label class="mut small"><input type="checkbox" id="cVab" checked> Verkehrsabsetzbetrag</label>
     </div>
     <div class="row" style="margin-top:14px;gap:28px">
-      <div><div class="mut small">Daň dle tarifu</div><div class="big" id="cTar">–</div></div>
-      <div><div class="mut small">Po Verkehrsabsetzbetrag</div><div class="big" id="cRes">–</div></div>
-      <div><div class="mut small">Mezní sazba</div><div class="big" id="cRate">–</div></div>
+      <div><div class="mut small" data-i="cTarL"></div><div class="big" id="cTar">–</div></div>
+      <div><div class="mut small" data-i="cResL"></div><div class="big" id="cRes">–</div></div>
+      <div><div class="mut small" data-i="cRateL"></div><div class="big" id="cRate">–</div></div>
     </div>
     <p class="note" id="cNote"></p>
-    <p class="note">LSt-BMG = hrubá mzda − SV zaměstnance − další položky snižující základ. Výpočet nezahrnuje Sonderzahlungen, AVAB/AEAB, Familienbonus Plus ani Pendlerpauschale. Slouží ke kontrole testovacích výplat, ne jako náhrada mzdového systému.</p>
+    <p class="note" data-i="calcNote"></p>
   </div>
 </section>
 
 <div class="card small">
-  <b>Zdroje</b> (stav k&nbsp;28.&nbsp;11.&nbsp;2026)
-  <ul class="src">
-    <li><a href="https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2025_II_263/BGBLA_2025_II_263.pdf" target="_blank" rel="noopener">BGBl. II Nr. 263/2025</a> – SV hodnoty 2026 (vyhlášeno)</li>
-    <li><a href="https://www.wko.at/entlohnung/beitragswesen-dienstnehmer-2026" target="_blank" rel="noopener">WKO – Beitragswesen Dienstnehmer 2026</a> – HBGL, GFG, DZ podle zemí, úroky z&nbsp;prodlení</li>
-    <li><a href="https://kpmg.com/at/de/media/newsletter/tax-news/2026/10/tn-kmu-sozialversicherungswerte-2027.html" target="_blank" rel="noopener">KPMG – SV-Werte 2027</a> a&nbsp;<a href="https://www.forvismazars.com/at/de/unsere-expertise/outsourcing2/hr-payroll/blog-beitraege-personalverrechnung-arbeitsrecht/voraussichtliche-sozialversicherungswerte-fuer-2027" target="_blank" rel="noopener">Forvis Mazars – SV 2027</a> (předběžné)</li>
-    <li><a href="https://www.bmf.gv.at/dam/jcr:0be4f02c-121a-4dc8-a144-ac0d622e24e0/BGBLA_2026_II_260.pdf" target="_blank" rel="noopener">BGBl. II Nr. 260/2026 – Inflationsanpassungsverordnung 2027</a></li>
-    <li><a href="https://www.forvismazars.com/at/de/unsere-expertise/outsourcing2/hr-payroll/blog-beitraege-personalverrechnung-arbeitsrecht/personalverrechnungswerte-fuer-das-jahr-2026" target="_blank" rel="noopener">Forvis Mazars – Personalverrechnungswerte 2026</a> – tarif, Absetzbeträge</li>
-    <li><a href="https://www.bmf.gv.at/themen/steuern/fristen-verfahren/fristen-faelligkeiten.html" target="_blank" rel="noopener">BMF – Fristen &amp; Fälligkeiten</a>, <a href="https://www.usp.gv.at/mitarbeiter/entgelt/die-wichtigsten-aufgaben-der-lohnverrechnung/aufgaben-lohnverrechnung-waehrend-arbeitsjahr-kalenderjahr.html" target="_blank" rel="noopener">USP – Aufgaben der Lohnverrechnung</a></li>
-    <li><a href="https://kpmg.com/at/de/media/newsletter/tax-news/2024/04/tn-kmu-oegk-kurzinfo-zu-meldefristen.html" target="_blank" rel="noopener">KPMG – ÖGK Meldefristen</a>, <a href="https://www.usp.gv.at/themen/mitarbeiter-und-gesundheit/einstellung-mitarbeiter-und-arten-der-beschaeftigung/weitere-informationen-einstellen-von-personal/abmeldung-dienstnehmer.html" target="_blank" rel="noopener">USP – Abmeldung</a></li>
-    <li><a href="https://kpmg.com/at/de/media/newsletter/tax-news/2026/01/tn-kmu-steuertermine-2026.html" target="_blank" rel="noopener">KPMG – Steuertermine 2026</a> – přiznání KommSt/DGA do 31.&nbsp;3.</li>
-  </ul>
-  <p class="note">Hodnoty označené <span class="badge pre">předběžné</span> ještě nebyly oficiálně vyhlášeny. Před použitím v&nbsp;produkci je ověř. Každý rok je potřeba aktualizovat objekt <code>DATA</code> ve zdrojovém kódu.</p>
+  <b data-i="srcTitle"></b>
+  <ul class="src" id="src"></ul>
+  <p class="note" id="srcNote"></p>
 </div>
 </main>
 
 <script>
 'use strict';
-/* ===== DATA – aktualizovat jednou ročně ===== */
+/* ===== DATA – jednou ročně aktualizovat / jährlich aktualisieren ===== */
 const DATA={
   2026:{
     sv:{gfg:551.10,dga:826.65,hbglT:231,hbglM:6930,hbglSZ:13860,hbglFDN:8085,status:'off'},
     tarif:[[13539,0],[21992,.20],[36458,.30],[70365,.40],[104859,.48],[1000000,.50],[Infinity,.55]],
     abs:{avab1:612,avab2:828,avabX:273,partner:7411,vab:496,vabErh:853,vabZ:804,pab:1020},
-    other:{verzug:'5,53 %',ueber:'max. 15 příplatků, max. 170 €/měs.'}
+    verzug:.0553, ueberMax:170, ueberCnt:15
   },
   2027:{
     sv:{gfg:551.10,dga:826.65,hbglT:247,hbglM:7410,hbglSZ:14820,hbglFDN:8645,status:'pre'},
     tarif:[[13846,0],[22491,.20],[37285,.30],[71960,.40],[107236,.48],[1000000,.50],[Infinity,.55]],
     abs:{avab1:626,avab2:847,avabX:280,partner:7579,vab:null,vabErh:null,vabZ:null,pab:null},
-    other:{verzug:null,ueber:null}
+    verzug:null, ueberMax:null, ueberCnt:null
   }
 };
 const DZ2026={'Burgenland':.40,'Kärnten':.37,'Niederösterreich':.33,'Oberösterreich':.31,'Salzburg':.35,'Steiermark':.34,'Tirol':.39,'Vorarlberg':.33,'Wien':.36};
-/* ============================================ */
+const SRC=[
+  ['https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2025_II_263/BGBLA_2025_II_263.pdf','BGBl. II Nr. 263/2025','src1'],
+  ['https://www.wko.at/entlohnung/beitragswesen-dienstnehmer-2026','WKO – Beitragswesen Dienstnehmer 2026','src2'],
+  ['https://kpmg.com/at/de/media/newsletter/tax-news/2026/10/tn-kmu-sozialversicherungswerte-2027.html','KPMG – SV-Werte 2027','src3'],
+  ['https://www.forvismazars.com/at/de/unsere-expertise/outsourcing2/hr-payroll/blog-beitraege-personalverrechnung-arbeitsrecht/voraussichtliche-sozialversicherungswerte-fuer-2027','Forvis Mazars – SV-Werte 2027','src3'],
+  ['https://www.bmf.gv.at/dam/jcr:0be4f02c-121a-4dc8-a144-ac0d622e24e0/BGBLA_2026_II_260.pdf','BGBl. II Nr. 260/2026 – InflationsanpassungsV 2027','src4'],
+  ['https://www.forvismazars.com/at/de/unsere-expertise/outsourcing2/hr-payroll/blog-beitraege-personalverrechnung-arbeitsrecht/personalverrechnungswerte-fuer-das-jahr-2026','Forvis Mazars – Personalverrechnungswerte 2026','src5'],
+  ['https://www.bmf.gv.at/themen/steuern/fristen-verfahren/fristen-faelligkeiten.html','BMF – Fristen & Fälligkeiten','src6'],
+  ['https://www.usp.gv.at/mitarbeiter/entgelt/die-wichtigsten-aufgaben-der-lohnverrechnung/aufgaben-lohnverrechnung-waehrend-arbeitsjahr-kalenderjahr.html','USP – Aufgaben der Lohnverrechnung','src6'],
+  ['https://kpmg.com/at/de/media/newsletter/tax-news/2024/04/tn-kmu-oegk-kurzinfo-zu-meldefristen.html','KPMG – ÖGK Meldefristen','src7'],
+  ['https://www.usp.gv.at/themen/mitarbeiter-und-gesundheit/einstellung-mitarbeiter-und-arten-der-beschaeftigung/weitere-informationen-einstellen-von-personal/abmeldung-dienstnehmer.html','USP – Abmeldung','src7'],
+  ['https://kpmg.com/at/de/media/newsletter/tax-news/2026/01/tn-kmu-steuertermine-2026.html','KPMG – Steuertermine 2026','src8']
+];
+/* ===================================================================== */
 
-const NB=' ',$=id=>document.getElementById(id);
+const NB=' ';
+const I18N={
+cs:{
+  locale:'cs-CZ',title:'Payroll AT – lhůty a'+NB+'parametry',tab1:'Lhůty',tab2:'Parametry',tab3:'Svátky',tab4:'Výpočet LSt',
+  upTitle:'Nejbližší termíny',thDate:'Termín',thWhat:'Co',thWhere:'Kam',thLeft:'Zbývá',
+  upNote:'Termín se posouvá na další pracovní den, pokud připadne na sobotu, neděli nebo zákonný svátek. U'+NB+'ÖGK se navíc posouvá i'+NB+'z'+NB+'Velkého pátku a'+NB+'24.'+NB+'12.',
+  monTitle:'Termíny podle zúčtovacího měsíce',evTitle:'Lhůty vázané na událost',
+  events:[
+    ['Před nástupem','Anmeldung (reduzierte Anmeldung) přes ELDA; zbylé údaje doplní první mBGM'],
+    ['Do 7'+NB+'dní','Elektronická přihláška po Vor-Ort-Anmeldung (jen výjimečně)'],
+    ['Do 7'+NB+'dní','Abmeldung po skončení pojištění'],
+    ['Do 7'+NB+'dní','Änderungsmeldung (např. změna doby pojištění před odesláním mBGM)'],
+    ['15. přespříštího měs.','mBGM při nástupu po 15. dni měsíce']],
+  months:['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'],
+  dow:['ne','po','út','st','čt','pá','so'],
+  dl:{lst:'Lohnsteuer, DB, DZ za {p}',komm:'Kommunalsteuer za {p}',sv:'mBGM a'+NB+'úhrada SV za {p}',
+      lstVj:'LSt za {y} u'+NB+'výplat za {y} vyplacených 16.'+NB+'1.–15.'+NB+'2.',l16:'Lohnzettel L16 za {y} elektronicky',kErkl:'Přiznání Kommunalsteuer (a'+NB+'DGA ve Vídni) za {y}'},
+  today:'dnes',days:n=>n+NB+'d',
+  svTitle:'Sociální pojištění (ASVG)',dgTitle:'Odvody zaměstnavatele',tarifTitle:'Daň ze mzdy – roční tarif',absTitle:'Absetzbeträge (ročně)',
+  mTitle:'Měsíční tabulka LSt (běžné příjmy)',
+  mNote:'Odvozeno z'+NB+'ročního tarifu: hranice = roční hranice / 12 + 11'+NB+'€ (měsíční Werbungskostenpauschale), odpočet = kumulovaný rozdíl sazeb. Pro rok 2026 se shoduje s'+NB+'tabulkou publikovanou Forvis Mazars.',
+  off:'platné',pre:'předběžné',
+  sv:['Geringfügigkeitsgrenze (měsíčně)','Hranice pro paušální DG-Abgabe (měsíčně)','Höchstbeitragsgrundlage – denně','Höchstbeitragsgrundlage – měsíčně','HBGL Sonderzahlungen (ročně)','HBGL freie DN bez SZ (měsíčně)','Úroky z'+NB+'prodlení SV'],
+  dg:['Dienstgeberbeitrag (DB)','Kommunalsteuer','Betriebliche Vorsorge (BV, bez stropu)','Zuschlag zum DB (DZ) 2026','Daňově zvýhodněné příplatky za přesčasy 2026'],
+  ueber:(c,m)=>'max. '+c+' příplatků, max. '+m+NB+'€/měs.',
+  rate:'Sazba',above:'výše',
+  abs:['AVAB/AEAB – 1 dítě','AVAB/AEAB – 2 děti','AVAB/AEAB – každé další dítě','AVAB – limit příjmu partnera','Verkehrsabsetzbetrag','Zvýšený Verkehrsabsetzbetrag','Zuschlag zum VAB','Pensionistenabsetzbetrag'],
+  mHead:['LSt-BMG do','Sazba','Odpočet'],
+  holTitle:'Zákonné svátky (celé Rakousko)',holNote:'Svátky se počítají algoritmem z'+NB+'data Velikonoc, fungují pro libovolný rok.',weekend:'víkend',
+  notHolTitle:'Pozor – nejsou to zákonné svátky',
+  notHol:[['Velký pátek (Karfreitag)','od roku 2019 není svátek; zaměstnanec si může jednostranně vybrat 1'+NB+'den dovolené ročně („persönlicher Feiertag“)'],
+    ['24. a'+NB+'31.'+NB+'12.','běžné pracovní dny; volno nebo zkrácení často upravuje kolektivní smlouva (KV)'],
+    ['Patroni zemí','Josef 19.'+NB+'3. (Ktn, Stmk, T, Vbg), Florian 4.'+NB+'5. (OÖ), Rupert 24.'+NB+'9. (Sbg), 10.'+NB+'10. (Ktn), Martin 11.'+NB+'11. (Bgld), Leopold 15.'+NB+'11. (W, NÖ) – volno ve školách, pro mzdy jen pokud to stanoví KV nebo smlouva']],
+  calcTitle:'Orientační daň ze mzdy (měsíc, běžný příjem)',lblYear:'Rok',cTarL:'Daň dle tarifu',cResL:'Po Verkehrsabsetzbetrag',cRateL:'Mezní sazba',
+  vabM:v=>'Verkehrsabsetzbetrag měsíčně: '+v+'.',vabNo:y=>'Verkehrsabsetzbetrag pro '+y+' zatím v'+NB+'datech chybí.',
+  calcNote:'LSt-BMG = hrubá mzda − SV zaměstnance − další položky snižující základ. Výpočet nezahrnuje Sonderzahlungen, AVAB/AEAB, Familienbonus Plus ani Pendlerpauschale. Slouží ke kontrole testovacích výplat, ne jako náhrada mzdového systému.',
+  srcTitle:'Zdroje (stav k'+NB+'28.'+NB+'11.'+NB+'2026)',
+  srcD:{src1:'SV hodnoty 2026 (vyhlášeno)',src2:'HBGL, GFG, DZ podle zemí, úroky z'+NB+'prodlení',src3:'SV hodnoty 2027 (předběžné)',src4:'daňový tarif a'+NB+'AVAB 2027',src5:'tarif a'+NB+'Absetzbeträge 2026',src6:'splatnost odvodů, L16',src7:'lhůty ÖGK',src8:'přiznání KommSt/DGA do 31.'+NB+'3.'},
+  srcNote:'Hodnoty označené {b} ještě nebyly oficiálně vyhlášeny. Před použitím v'+NB+'produkci je ověř. Každý rok je potřeba aktualizovat objekt <code>DATA</code> ve zdrojovém kódu.'
+},
+de:{
+  locale:'de-AT',title:'Payroll AT – Fristen und Parameter',tab1:'Fristen',tab2:'Parameter',tab3:'Feiertage',tab4:'LSt-Berechnung',
+  upTitle:'Nächste Termine',thDate:'Termin',thWhat:'Was',thWhere:'Stelle',thLeft:'Verbleibend',
+  upNote:'Fällt ein Termin auf einen Samstag, Sonntag oder gesetzlichen Feiertag, verschiebt er sich auf den nächsten Werktag. Bei der ÖGK gilt das zusätzlich für Karfreitag und den 24.'+NB+'12.',
+  monTitle:'Termine nach Abrechnungsmonat',evTitle:'Ereignisbezogene Fristen',
+  events:[
+    ['Vor Arbeitsantritt','Anmeldung (reduzierte Anmeldung) über ELDA; restliche Daten mit der ersten mBGM'],
+    ['Binnen 7'+NB+'Tagen','Elektronische Anmeldung nach einer Vor-Ort-Anmeldung (nur ausnahmsweise)'],
+    ['Binnen 7'+NB+'Tagen','Abmeldung nach Ende der Pflichtversicherung'],
+    ['Binnen 7'+NB+'Tagen','Änderungsmeldung (z.'+NB+'B. Änderung der Versicherungszeit vor Übermittlung der mBGM)'],
+    ['15. des übernächsten Monats','mBGM bei Eintritt nach dem 15. des Monats']],
+  months:['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+  dow:['So','Mo','Di','Mi','Do','Fr','Sa'],
+  dl:{lst:'Lohnsteuer, DB, DZ für {p}',komm:'Kommunalsteuer für {p}',sv:'mBGM und SV-Beiträge für {p}',
+      lstVj:'LSt {y} für Bezüge {y}, ausgezahlt 16.'+NB+'1.–15.'+NB+'2.',l16:'Lohnzettel L16 für {y} (elektronisch)',kErkl:'Kommunalsteuer- (und in Wien DGA-)Erklärung für {y}'},
+  today:'heute',days:n=>n===1?'1'+NB+'Tag':n+NB+'Tage',
+  svTitle:'Sozialversicherung (ASVG)',dgTitle:'Dienstgeberabgaben',tarifTitle:'Lohnsteuer – Jahrestarif',absTitle:'Absetzbeträge (jährlich)',
+  mTitle:'Monatliche Lohnsteuertabelle (laufende Bezüge)',
+  mNote:'Abgeleitet aus dem Jahrestarif: Grenze = Jahresgrenze / 12 + 11'+NB+'€ (monatliches Werbungskostenpauschale), Abzug = kumulierte Satzdifferenz. Für 2026 deckt sie sich mit der von Forvis Mazars veröffentlichten Tabelle.',
+  off:'gültig',pre:'vorläufig',
+  sv:['Geringfügigkeitsgrenze (monatlich)','Grenzwert pauschale Dienstgeberabgabe (monatlich)','Höchstbeitragsgrundlage – täglich','Höchstbeitragsgrundlage – monatlich','HBGL Sonderzahlungen (jährlich)','HBGL freie DN ohne SZ (monatlich)','Verzugszinsen SV'],
+  dg:['Dienstgeberbeitrag (DB)','Kommunalsteuer','Betriebliche Vorsorge (BV, ohne Höchstgrenze)','Zuschlag zum DB (DZ) 2026','Steuerfreie Überstundenzuschläge 2026'],
+  ueber:(c,m)=>'max. '+c+' Zuschläge, max. '+m+NB+'€/Monat',
+  rate:'Satz',above:'darüber',
+  abs:['AVAB/AEAB – 1 Kind','AVAB/AEAB – 2 Kinder','AVAB/AEAB – jedes weitere Kind','AVAB – Einkommensgrenze (Ehe-)Partner:in','Verkehrsabsetzbetrag','Erhöhter Verkehrsabsetzbetrag','Zuschlag zum VAB','Pensionistenabsetzbetrag'],
+  mHead:['LSt-BMG bis','Satz','Abzug'],
+  holTitle:'Gesetzliche Feiertage (ganz Österreich)',holNote:'Die Feiertage werden aus dem Osterdatum berechnet und funktionieren für jedes Jahr.',weekend:'Wochenende',
+  notHolTitle:'Achtung – keine gesetzlichen Feiertage',
+  notHol:[['Karfreitag','seit 2019 kein Feiertag; Arbeitnehmer:innen können einmal pro Jahr einen Urlaubstag einseitig festlegen („persönlicher Feiertag“)'],
+    ['24. und 31.'+NB+'12.','normale Arbeitstage; Freistellung oder Verkürzung regelt oft der Kollektivvertrag (KV)'],
+    ['Landespatrone','Josef 19.'+NB+'3. (Ktn, Stmk, T, Vbg), Florian 4.'+NB+'5. (OÖ), Rupert 24.'+NB+'9. (Sbg), 10.'+NB+'10. (Ktn), Martin 11.'+NB+'11. (Bgld), Leopold 15.'+NB+'11. (W, NÖ) – schulfrei; für die Lohnverrechnung nur relevant, wenn KV oder Vertrag es vorsehen']],
+  calcTitle:'Orientierende Lohnsteuer (Monat, laufender Bezug)',lblYear:'Jahr',cTarL:'Tarifsteuer',cResL:'Nach Verkehrsabsetzbetrag',cRateL:'Grenzsteuersatz',
+  vabM:v=>'Verkehrsabsetzbetrag monatlich: '+v+'.',vabNo:y=>'Der Verkehrsabsetzbetrag für '+y+' ist noch nicht hinterlegt.',
+  calcNote:'LSt-BMG = Bruttobezug − DN-Anteil SV − weitere abzugsfähige Beträge. Nicht berücksichtigt: Sonderzahlungen, AVAB/AEAB, Familienbonus Plus, Pendlerpauschale. Dient zur Kontrolle von Testabrechnungen, kein Ersatz für das Lohnverrechnungssystem.',
+  srcTitle:'Quellen (Stand 28.'+NB+'11.'+NB+'2026)',
+  srcD:{src1:'SV-Werte 2026 (kundgemacht)',src2:'HBGL, GFG, DZ nach Bundesland, Verzugszinsen',src3:'SV-Werte 2027 (vorläufig)',src4:'Steuertarif und AVAB 2027',src5:'Tarif und Absetzbeträge 2026',src6:'Fälligkeiten der Abgaben, L16',src7:'ÖGK-Meldefristen',src8:'KommSt-/DGA-Erklärung bis 31.'+NB+'3.'},
+  srcNote:'Als {b} gekennzeichnete Werte sind noch nicht offiziell kundgemacht. Vor produktiver Verwendung prüfen. Das Objekt <code>DATA</code> im Quellcode ist jährlich zu aktualisieren.'
+}};
+
+const $=id=>document.getElementById(id);
 const YEARS=Object.keys(DATA).map(Number);
-const eur=(v,d=2)=>v==null?'—':v.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d})+NB+'€';
-const pct=v=>(v*100).toLocaleString('cs-CZ',{maximumFractionDigits:2})+NB+'%';
-const badge=s=>s==='pre'?'<span class="badge pre">předběžné</span>':'<span class="badge">platné</span>';
-const DOW=['ne','po','út','st','čt','pá','so'];
-const fmtD=d=>DOW[d.getDay()]+' '+d.getDate()+'.'+NB+(d.getMonth()+1)+'.'+NB+d.getFullYear();
+let L;try{L=localStorage.getItem('termine.lang')}catch(e){}
+if(!I18N[L])L=(navigator.language||'').toLowerCase().startsWith('de')?'de':'cs';
+let T=I18N[L];
+const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+const eur=(v,d=2)=>v==null?'—':v.toLocaleString(T.locale,{minimumFractionDigits:d,maximumFractionDigits:d})+NB+'€';
+const pct=v=>(v*100).toLocaleString(T.locale,{maximumFractionDigits:2})+NB+'%';
+const badge=s=>'<span class="badge'+(s==='pre'?' pre':'')+'">'+T[s]+'</span>';
+const fmtD=d=>L==='de'
+  ? T.dow[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()
+  : T.dow[d.getDay()]+' '+d.getDate()+'.'+NB+(d.getMonth()+1)+'.'+NB+d.getFullYear();
 const key=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 
-/* ---------- svátky ---------- */
+/* ---------- svátky / Feiertage ---------- */
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
   h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
   mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
@@ -188,77 +268,66 @@ function holidays(y){
     [D(10,26),'Nationalfeiertag'],[D(11,1),'Allerheiligen'],[D(12,8),'Mariä Empfängnis'],[D(12,25),'Christtag'],[D(12,26),'Stefanitag']];
 }
 function isHol(d){return holidays(d.getFullYear()).some(h=>key(h[0])===key(d))}
-function shift(d,sv){ // posun na další pracovní den
+function shift(d,sv){
   d=new Date(d);
   for(;;){
     const wd=d.getDay(),E=easter(d.getFullYear());E.setDate(E.getDate()-2);
     const svExtra=sv&&(key(d)===key(E)||(d.getMonth()===11&&d.getDate()===24));
-    if(wd===0||wd===6||isHol(d)||svExtra){d.setDate(d.getDate()+1)}else return d;
+    if(wd===0||wd===6||isHol(d)||svExtra)d.setDate(d.getDate()+1);else return d;
   }
 }
 
-/* ---------- lhůty ---------- */
-const MN=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
-function deadlinesFor(y,m){ // m = 0..11, zúčtovací měsíc
-  const per=MN[m]+' '+y,n=new Date(y,m+1,15),out=[];
-  out.push({d:shift(n,false),what:'Lohnsteuer, DB, DZ za '+per,where:'Finanzamt'});
-  out.push({d:shift(n,false),what:'Kommunalsteuer za '+per,where:'Gemeinde'});
-  out.push({d:shift(n,true),what:'mBGM a'+NB+'úhrada SV za '+per,where:'ÖGK'});
+/* ---------- lhůty / Fristen ---------- */
+function deadlinesFor(y,m){
+  const p=T.months[m]+' '+y,n=new Date(y,m+1,15),out=[];
+  out.push({d:shift(n,false),what:fill(T.dl.lst,{p}),where:'Finanzamt'});
+  out.push({d:shift(n,false),what:fill(T.dl.komm,{p}),where:'Gemeinde'});
+  out.push({d:shift(n,true),what:fill(T.dl.sv,{p}),where:'ÖGK'});
   if(m===11){
     const y1=y+1;
-    out.push({d:shift(new Date(y1,1,15),false),what:'LSt za '+y+' u'+NB+'výplat za '+y+' vyplacených 16.'+NB+'1.–15.'+NB+'2.',where:'Finanzamt'});
-    out.push({d:shift(new Date(y1,2,0),false),what:'Lohnzettel L16 za '+y+' elektronicky',where:'Finanzamt / ÖGK'});
-    out.push({d:shift(new Date(y1,2,31),false),what:'Přiznání Kommunalsteuer (a'+NB+'DGA ve Vídni) za '+y,where:'Gemeinde'});
+    out.push({d:shift(new Date(y1,1,15),false),what:fill(T.dl.lstVj,{y}),where:'Finanzamt'});
+    out.push({d:shift(new Date(y1,2,0),false),what:fill(T.dl.l16,{y}),where:'Finanzamt / ÖGK'});
+    out.push({d:shift(new Date(y1,2,31),false),what:fill(T.dl.kErkl,{y}),where:'Gemeinde'});
   }
   return out.sort((a,b)=>a.d-b.d);
 }
 function row(x,showLeft){
-  const today=new Date();today.setHours(0,0,0,0);
-  const left=Math.round((x.d-today)/864e5);
+  const t=new Date();t.setHours(0,0,0,0);const left=Math.round((x.d-t)/864e5);
   return '<tr><td class="due'+(showLeft&&left<=5?' soon':'')+'">'+fmtD(x.d)+'</td><td>'+x.what+'</td><td>'+x.where+'</td>'+
-    (showLeft?'<td class="n">'+(left===0?'dnes':left+NB+'d')+'</td>':'')+'</tr>';
+    (showLeft?'<td class="n">'+(left===0?T.today:T.days(left))+'</td>':'')+'</tr>';
 }
 function renderUpcoming(){
   const now=new Date(),t=new Date(now);t.setHours(0,0,0,0);let all=[];
   for(let i=-3;i<=3;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);all=all.concat(deadlinesFor(d.getFullYear(),d.getMonth()))}
-  all=all.filter(x=>x.d>=t).sort((a,b)=>a.d-b.d).slice(0,8);
-  $('upcoming').innerHTML=all.map(x=>row(x,true)).join('');
+  $('upcoming').innerHTML=all.filter(x=>x.d>=t).sort((a,b)=>a.d-b.d).slice(0,8).map(x=>row(x,true)).join('');
 }
 function renderMonthly(){
   const [y,m]=$('calMonth').value.split('-').map(Number);
   $('monthly').innerHTML=deadlinesFor(y,m-1).map(x=>row(x,false)).join('');
 }
+function renderEvents(){$('events').innerHTML=T.events.map(e=>'<tr><td class="due">'+e[0]+'</td><td>'+e[1]+'</td><td>ÖGK</td></tr>').join('')}
 
-/* ---------- parametry ---------- */
+/* ---------- parametry / Parameter ---------- */
 function renderParams(){
   const a=DATA[2026],b=DATA[2027];
   const hdr='<thead><tr><th></th><th class="n">2026 '+badge(a.sv.status)+'</th><th class="n">2027 '+badge(b.sv.status)+'</th></tr></thead>';
   const r=(l,f)=>'<tr><td>'+l+'</td><td class="n">'+f(a)+'</td><td class="n">'+f(b)+'</td></tr>';
   $('svTab').innerHTML=hdr+'<tbody>'+
-    r('Geringfügigkeitsgrenze (měsíčně)',x=>eur(x.sv.gfg))+
-    r('Hranice pro paušální DG-Abgabe (měsíčně)',x=>eur(x.sv.dga))+
-    r('Höchstbeitragsgrundlage – denně',x=>eur(x.sv.hbglT))+
-    r('Höchstbeitragsgrundlage – měsíčně',x=>eur(x.sv.hbglM))+
-    r('HBGL Sonderzahlungen (ročně)',x=>eur(x.sv.hbglSZ))+
-    r('HBGL freie DN bez SZ (měsíčně)',x=>eur(x.sv.hbglFDN))+
-    r('Úroky z prodlení SV',x=>x.other.verzug||'—')+
-    '</tbody>';
+    r(T.sv[0],x=>eur(x.sv.gfg))+r(T.sv[1],x=>eur(x.sv.dga))+r(T.sv[2],x=>eur(x.sv.hbglT))+r(T.sv[3],x=>eur(x.sv.hbglM))+
+    r(T.sv[4],x=>eur(x.sv.hbglSZ))+r(T.sv[5],x=>eur(x.sv.hbglFDN))+r(T.sv[6],x=>x.verzug==null?'—':pct(x.verzug))+'</tbody>';
   $('dgTab').innerHTML='<tbody>'+
-    '<tr><td>Dienstgeberbeitrag (DB)</td><td class="n">3,7'+NB+'%</td></tr>'+
-    '<tr><td>Kommunalsteuer</td><td class="n">3'+NB+'%</td></tr>'+
-    '<tr><td>Betriebliche Vorsorge (BV, bez stropu)</td><td class="n">1,53'+NB+'%</td></tr>'+
-    '<tr><td colspan="2"><b>Zuschlag zum DB (DZ) 2026</b> '+badge('off')+'<br><span class="small">'+
+    '<tr><td>'+T.dg[0]+'</td><td class="n">'+pct(.037)+'</td></tr>'+
+    '<tr><td>'+T.dg[1]+'</td><td class="n">'+pct(.03)+'</td></tr>'+
+    '<tr><td>'+T.dg[2]+'</td><td class="n">'+pct(.0153)+'</td></tr>'+
+    '<tr><td colspan="2"><b>'+T.dg[3]+'</b> '+badge('off')+'<br><span class="small">'+
       Object.entries(DZ2026).map(([k,v])=>k+NB+pct(v/100)).join(' · ')+'</span></td></tr>'+
-    '<tr><td>Daňově zvýhodněné příplatky za přesčasy 2026</td><td class="n">'+a.other.ueber+'</td></tr>'+
-    '</tbody>';
-  $('tarifTab').innerHTML='<thead><tr><th>Sazba</th><th class="n">2026 '+badge('off')+'</th><th class="n">2027 '+badge('off')+'</th></tr></thead><tbody>'+
-    a.tarif.map((t,i)=>{const lo=y=>i?eur(DATA[y].tarif[i-1][0],0):'0'+NB+'€',hi=y=>DATA[y].tarif[i][0]===Infinity?'výše':eur(DATA[y].tarif[i][0],0);
+    '<tr><td>'+T.dg[4]+'</td><td class="n">'+T.ueber(a.ueberCnt,a.ueberMax)+'</td></tr></tbody>';
+  $('tarifTab').innerHTML='<thead><tr><th>'+T.rate+'</th><th class="n">2026 '+badge('off')+'</th><th class="n">2027 '+badge('off')+'</th></tr></thead><tbody>'+
+    a.tarif.map((t,i)=>{const lo=y=>i?eur(DATA[y].tarif[i-1][0],0):eur(0,0),hi=y=>DATA[y].tarif[i][0]===Infinity?T.above:eur(DATA[y].tarif[i][0],0);
       return '<tr><td>'+pct(t[1])+'</td><td class="n">'+lo(2026)+' – '+hi(2026)+'</td><td class="n">'+lo(2027)+' – '+hi(2027)+'</td></tr>'}).join('')+'</tbody>';
-  const ra=(l,k)=>'<tr><td>'+l+'</td><td class="n">'+eur(a.abs[k],0)+'</td><td class="n">'+eur(b.abs[k],0)+'</td></tr>';
+  const ks=['avab1','avab2','avabX','partner','vab','vabErh','vabZ','pab'];
   $('absTab').innerHTML='<thead><tr><th></th><th class="n">2026</th><th class="n">2027</th></tr></thead><tbody>'+
-    ra('AVAB/AEAB – 1 dítě','avab1')+ra('AVAB/AEAB – 2 děti','avab2')+ra('AVAB/AEAB – každé další dítě','avabX')+
-    ra('AVAB – limit příjmu partnera','partner')+ra('Verkehrsabsetzbetrag','vab')+ra('Zvýšený Verkehrsabsetzbetrag','vabErh')+
-    ra('Zuschlag zum VAB','vabZ')+ra('Pensionistenabsetzbetrag','pab')+'</tbody>';
+    ks.map((k,i)=>'<tr><td>'+T.abs[i]+'</td><td class="n">'+eur(a.abs[k],0)+'</td><td class="n">'+eur(b.abs[k],0)+'</td></tr>').join('')+'</tbody>';
 }
 function monthlyTable(y){
   const t=DATA[y].tarif;let ded=0,prevR=0,prevL=0;const rows=[];
@@ -269,33 +338,47 @@ function monthlyTable(y){
   });
   return rows;
 }
-let ltY=2026;
+let ltY=YEARS.includes(new Date().getFullYear())?new Date().getFullYear():YEARS[0];
 function renderMTab(){
   $('ltYear').innerHTML=YEARS.map(y=>'<button class="'+(y===ltY?'on':'')+'" data-y="'+y+'">'+y+'</button>').join('');
   $('ltYear').querySelectorAll('button').forEach(b=>b.onclick=()=>{ltY=+b.dataset.y;renderMTab()});
-  $('mTab').innerHTML='<thead><tr><th>LSt-BMG do</th><th class="n">Sazba</th><th class="n">Odpočet</th></tr></thead><tbody>'+
-    monthlyTable(ltY).map(r=>'<tr><td>'+(r.lim===Infinity?'výše':eur(r.lim))+'</td><td class="n">'+pct(r.rate)+'</td><td class="n">'+(r.ded?eur(r.ded):'–')+'</td></tr>').join('')+'</tbody>';
+  $('mTab').innerHTML='<thead><tr><th>'+T.mHead[0]+'</th><th class="n">'+T.mHead[1]+'</th><th class="n">'+T.mHead[2]+'</th></tr></thead><tbody>'+
+    monthlyTable(ltY).map(r=>'<tr><td>'+(r.lim===Infinity?T.above:eur(r.lim))+'</td><td class="n">'+pct(r.rate)+'</td><td class="n">'+(r.ded?eur(r.ded):'–')+'</td></tr>').join('')+'</tbody>';
 }
 
-/* ---------- svátky ---------- */
+/* ---------- svátky / Feiertage ---------- */
 let hy=new Date().getFullYear();
 function renderHol(){
   $('yLbl').textContent=hy;
   const t=new Date();t.setHours(0,0,0,0);
   $('hol').innerHTML=holidays(hy).map(([d,n])=>{const we=d.getDay()===0||d.getDay()===6;
-    return '<tr'+(d<t?' class="mut"':'')+'><td class="due">'+fmtD(d)+'</td><td>'+n+(we?' <span class="mut small">(víkend)</span>':'')+'</td></tr>'}).join('');
+    return '<tr'+(d<t?' class="mut"':'')+'><td class="due">'+fmtD(d)+'</td><td>'+n+(we?' <span class="mut small">('+T.weekend+')</span>':'')+'</td></tr>'}).join('');
+  $('notHol').innerHTML=T.notHol.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('');
 }
 
-/* ---------- výpočet ---------- */
+/* ---------- výpočet / Berechnung ---------- */
 function calc(){
-  const y=+$('cYear').value,b=Math.max(0,+$('cBmg').value||0),rows=monthlyTable(y);
-  const r=rows.find(x=>b<=x.lim);const tax=Math.max(0,b*r.rate-r.ded);
-  const vabY=DATA[y].abs.vab,vab=vabY==null?null:Math.round(vabY/12*100)/100;
+  const y=+$('cYear').value,b=Math.max(0,+$('cBmg').value||0),r=monthlyTable(y).find(x=>b<=x.lim);
+  const tax=Math.max(0,b*r.rate-r.ded),vabY=DATA[y].abs.vab,vab=vabY==null?null:Math.round(vabY/12*100)/100;
   $('cTar').textContent=eur(tax);$('cRate').textContent=pct(r.rate);
-  if($('cVab').checked){
-    if(vab==null){$('cRes').textContent='—';$('cNote').textContent='Verkehrsabsetzbetrag pro '+y+' zatím v datech chybí.'}
-    else{$('cRes').textContent=eur(Math.max(0,tax-vab));$('cNote').textContent='Verkehrsabsetzbetrag měsíčně: '+eur(vab)+'.'}
-  }else{$('cRes').textContent=eur(tax);$('cNote').textContent=''}
+  if(!$('cVab').checked){$('cRes').textContent=eur(tax);$('cNote').textContent=''}
+  else if(vab==null){$('cRes').textContent='—';$('cNote').textContent=T.vabNo(y)}
+  else{$('cRes').textContent=eur(Math.max(0,tax-vab));$('cNote').textContent=T.vabM(eur(vab))}
+}
+
+/* ---------- zdroje / Quellen ---------- */
+function renderSrc(){
+  $('src').innerHTML=SRC.map(s=>'<li><a href="'+s[0]+'" target="_blank" rel="noopener">'+s[1]+'</a> – '+T.srcD[s[2]]+'</li>').join('');
+  $('srcNote').innerHTML=T.srcNote.replace('{b}',badge('pre'));
+}
+
+/* ---------- jazyk / Sprache ---------- */
+function setLang(l){
+  L=l;T=I18N[l];try{localStorage.setItem('termine.lang',l)}catch(e){}
+  document.documentElement.lang=l;document.title=T.title.replace(/ /g,' ');
+  document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=T[el.dataset.i]);
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  renderUpcoming();renderMonthly();renderEvents();renderParams();renderMTab();renderHol();calc();renderSrc();
 }
 
 /* ---------- init ---------- */
@@ -303,14 +386,14 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['lhuty','param','svatky','calc'].forEach(t=>$('t_'+t).classList.toggle('hide',t!==b.dataset.t));
 });
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 const now=new Date(),pm=new Date(now.getFullYear(),now.getMonth()-1,1);
 $('calMonth').value=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
 $('calMonth').onchange=renderMonthly;
 $('yPrev').onclick=()=>{hy--;renderHol()};$('yNext').onclick=()=>{hy++;renderHol()};
 $('cYear').innerHTML=YEARS.map(y=>'<option'+(y===now.getFullYear()?' selected':'')+'>'+y+'</option>').join('');
 ['cYear','cBmg','cVab'].forEach(id=>$(id).addEventListener('input',calc));
-if(YEARS.includes(now.getFullYear()))ltY=now.getFullYear();
-renderUpcoming();renderMonthly();renderParams();renderMTab();renderHol();calc();
+setLang(L);
 </script>
 </body>
 </html>
